@@ -1,0 +1,7 @@
+{"q": "ABC-42 parçasının montaj toleransı nedir?", "doc": "sartname_abc42_revc.txt", "expect": "0,05", "answerable": true}
+{"q": "ABC-42 cıvataları kaç Nm tork ile sıkılır?", "doc": "sartname_abc42_revc.txt", "expect": "12 Nm", "answerable": true}
+{"q": "Titreşim testi kaç saat sürer?", "doc": "sartname_abc42_revc.txt", "expect": "2 saat", "answerable": true}
+{"q": "Hidrolik yağ filtresi ne zaman değiştirilir?", "doc": "bakim_el_kitabi.txt", "expect": "500 saat", "answerable": true}
+{"q": "Yedek parçalar hangi sıcaklıkta depolanır?", "doc": "bakim_el_kitabi.txt", "expect": "5 ile 30", "answerable": true}
+{"q": "XYZ-99 parçasının kaynak sıcaklığı nedir?", "doc": null, "expect": null, "answerable": false}
+{"q": "Motorun maksimum devri kaç rpm'dir?", "doc": null, "expect": null, "answerable": false}

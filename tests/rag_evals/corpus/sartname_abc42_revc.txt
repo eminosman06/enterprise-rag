@@ -1,0 +1,14 @@
+ABC-42 TEKNİK ŞARTNAME REVİZYON C
+
+1 Genel
+Bu doküman sentetik bir örnektir; gerçek teknik veri değildir.
+
+7.2 Montaj toleransları
+ABC-42 parçasının montaj toleransı ±0,05 mm olarak belirtilmiştir.
+Yüzey pürüzlülüğü Ra 1,6 mikrometre değerini aşmamalıdır.
+
+7.3 Tork değerleri
+ABC-42 bağlantı cıvataları 12 Nm tork ile sıkılır.
+
+8 Test prosedürü
+Titreşim testi 20 ile 2000 Hz aralığında 2 saat boyunca uygulanır.
