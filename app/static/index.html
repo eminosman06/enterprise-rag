@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belge zekâsı</title>
+<style>
+:root{
+  --bg:#E4EAEF; --panel:#FFFFFF; --ink:#14212C; --muted:#5A6B79; --line:#C5D0D9;
+  --accent:#1D5C9E; --accent-ink:#FFFFFF; --ok:#1E7B4F; --warn:#9A6200; --bad:#B3261E;
+  --sheet:#F7F9FB;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:340px 1fr;height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside header{padding:18px 18px 12px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0}
+.block{padding:14px 18px;border-bottom:1px solid var(--line)}
+.block h2{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:600}
+label{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
+input[type=text],input[type=password],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#fff}
+input[type=file]{width:100%;font-size:13px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:4px}
+button.ghost{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+#docs{overflow:auto;flex:1;padding:6px 10px 14px;margin:0;list-style:none}
+#docs li{padding:9px 8px;border-bottom:1px solid var(--line)}
+#docs .name{font-weight:600;word-break:break-word}
+#docs .meta{font-size:12px;color:var(--muted)}
+.st{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid currentColor}
+.st.active{color:var(--ok)}.st.processing{color:var(--accent)}
+.st.needs_review,.st.failed,.st.revoked,.st.superseded{color:var(--warn)}
+.st.failed{color:var(--bad)}
+.doc-actions{margin-top:4px;display:flex;gap:10px}
+.link{background:none;border:0;color:var(--accent);padding:0;text-decoration:underline;font-size:12px}
+main{display:flex;flex-direction:column;min-height:0;position:relative}
+#thread{flex:1;overflow:auto;padding:24px clamp(16px,6vw,72px)}
+.empty{max-width:520px;margin:12vh auto 0;color:var(--muted)}
+.empty strong{color:var(--ink)}
+.q{margin:22px 0 8px;font-weight:600;max-width:760px}
+.a{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:14px 16px;max-width:760px}
+.a.insufficient_evidence,.a.denied{border-left-color:var(--warn)}
+.a p{margin:0 0 8px;white-space:pre-wrap}
+.cite{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:3px;padding:0 5px;font-size:12px;cursor:pointer;margin:0 1px}
+.sources{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px}
+.src{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;background:var(--sheet);border:1px solid var(--line);padding:6px 10px;border-radius:3px;font-size:13px;cursor:pointer;text-align:left;color:var(--ink)}
+.src b{color:var(--accent)}
+.src .where{color:var(--muted)}
+.warn{color:var(--warn);font-size:13px;margin-top:8px}
+.badge{font-size:12px;color:var(--muted);margin-top:8px}
+form#ask{display:flex;gap:10px;padding:14px clamp(16px,6vw,72px);border-top:1px solid var(--line);background:var(--panel)}
+form#ask input{flex:1}
+#viewer{position:absolute;inset:0 0 0 auto;width:min(520px,100%);background:var(--panel);border-left:1px solid var(--line);
+  box-shadow:-8px 0 24px rgba(20,33,44,.12);display:none;flex-direction:column}
+#viewer.open{display:flex}
+#viewer header{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+#viewer pre{margin:0;padding:16px;overflow:auto;white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;flex:1}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;display:none}
+@media(max-width:820px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:46vh}}
+@media(prefers-reduced-motion:no-preference){#viewer.open{animation:slide .18s ease-out}}
+@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header><h1>Belge zekâsı</h1><p class="sub">Yalnızca erişim izniniz olan belgelerden, kaynak göstererek yanıtlar.</p></header>
+    <div class="block">
+      <label for="token">Erişim belirteci</label>
+      <div class="row"><input id="token" type="password" autocomplete="off"><button id="login" class="ghost" style="flex:0 0 auto">Giriş yap</button></div>
+      <div id="me" class="sub" style="margin-top:6px"></div>
+    </div>
+    <div class="block">
+      <h2>Belge yükle</h2>
+      <input id="file" type="file" accept=".pdf,.txt,.md,.docx">
+      <div class="row">
+        <div><label for="cls">Gizlilik seviyesi</label><select id="cls"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label for="groups">Erişebilen gruplar</label><input id="groups" type="text" placeholder="proje-a, proje-b"></div>
+      </div>
+      <button id="upload" style="margin-top:10px;width:100%">Yükle ve işle</button>
+    </div>
+    <ul id="docs"></ul>
+  </aside>
+  <main>
+    <section id="thread" aria-live="polite">
+      <div class="empty"><p><strong>Önce giriş yapın, ardından bir belge yükleyin.</strong></p>
+      <p>Belge işlenip denetimden geçince aranabilir olur. Kanıt yetersizse sistem tahmin yürütmez; bunu açıkça söyler.</p></div>
+    </section>
+    <form id="ask"><input id="q" type="text" placeholder="Örn. ABC-42 parçasının montaj toleransı nedir?" aria-label="Soru" autocomplete="off"><button id="send">Sor</button></form>
+    <div id="viewer" role="dialog" aria-label="Kaynak sayfası"><header><div><strong id="vt"></strong><div class="sub" id="vs"></div></div><button class="ghost" id="vc">Kapat</button></header><pre id="vp"></pre></div>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+let token = sessionStorage.getItem("rag_token") || "";
+$("#token").value = token;
+const STATUS = {active:"Aktif",processing:"İşleniyor",needs_review:"İnceleme bekliyor",failed:"Hata",revoked:"İptal edildi",superseded:"Eski sürüm"};
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",3500)}
+async function api(path, opts={}){
+  const r = await fetch(path,{...opts,headers:{...(opts.headers||{}),Authorization:"Bearer "+token}});
+  if(!r.ok){let m=r.statusText;try{const j=await r.json();m=typeof j.detail==="string"?j.detail:JSON.stringify(j.detail)}catch(e){}throw new Error(m)}
+  return r.json();
+}
+function el(tag, props={}, ...kids){const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e}
+
+async function login(){
+  token=$("#token").value.trim();
+  try{const me=await api("/api/me");sessionStorage.setItem("rag_token",token);
+    $("#me").textContent=`${me.username} · seviye ${me.clearance} · gruplar: ${me.groups.join(", ")||"yok"}`;await loadDocs()}
+  catch(e){$("#me").textContent="";toast("Giriş başarısız: "+e.message)}
+}
+let poll=null;
+async function loadDocs(){
+  const docs=await api("/api/documents"), ul=$("#docs");ul.replaceChildren();
+  docs.forEach(d=>{
+    const meta=d.status==="processing"?`${d.pages_done}/${d.total_pages||"?"} sayfa`:`rev ${d.version} · seviye ${d.classification} · ${d.groups.join(", ")||"yalnız sahip"}`;
+    const li=el("li",{},el("div",{className:"name",textContent:d.name}),
+      el("div",{className:"meta"},el("span",{className:"st "+d.status,textContent:STATUS[d.status]||d.status})," ",meta));
+    if(d.error)li.append(el("div",{className:"warn",textContent:d.error}));
+    if(d.low_quality_pages.length)li.append(el("div",{className:"warn",textContent:`Düşük kaliteli sayfalar: ${d.low_quality_pages.slice(0,10).join(", ")}`}));
+    const acts=el("div",{className:"doc-actions"});
+    acts.append(el("button",{className:"link",textContent:"Sil",onclick:async()=>{if(confirm("Bu belge ve indeks kayıtları silinsin mi?")){await api("/api/documents/"+d.doc_id,{method:"DELETE"});loadDocs()}}}));
+    li.append(acts);ul.append(li);
+  });
+  clearTimeout(poll);if(docs.some(d=>d.status==="processing"))poll=setTimeout(loadDocs,1500);
+}
+$("#login").onclick=login;
+$("#upload").onclick=async()=>{
+  const f=$("#file").files[0];if(!f)return toast("Önce bir dosya seçin");
+  const fd=new FormData();fd.append("file",f);fd.append("classification",$("#cls").value);fd.append("groups",$("#groups").value);
+  $("#upload").disabled=true;
+  try{const r=await api("/api/documents",{method:"POST",body:fd});toast(r.duplicate?"Bu dosya zaten yüklü":"Yüklendi, işleniyor");await loadDocs()}
+  catch(e){toast(e.message)}finally{$("#upload").disabled=false}
+};
+
+function renderAnswer(r){
+  const box=el("div",{className:"a "+r.status});
+  const p=el("p");
+  r.answer.split(/(\[S\d+\])/).forEach(part=>{
+    const m=part.match(/^\[(S\d+)\]$/);
+    if(m){const c=r.citations.find(c=>c.source_id===m[1]);
+      p.append(el("button",{className:"cite",textContent:m[1],type:"button",onclick:()=>c&&openSource(c)}))}
+    else p.append(part);
+  });
+  box.append(p);
+  if(r.citations.length){const s=el("div",{className:"sources"});
+    r.citations.forEach(c=>s.append(el("button",{className:"src",type:"button",onclick:()=>openSource(c)},
+      el("b",{textContent:c.source_id}),el("span",{textContent:c.document}),
+      el("span",{className:"where",textContent:`rev ${c.version} · sayfa ${c.page}${c.section?" · "+c.section:""}`}))));
+    box.append(s)}
+  r.warnings.forEach(w=>box.append(el("div",{className:"warn",textContent:w})));
+  if(r.status==="answered")box.append(el("div",{className:"badge",textContent:(r.mode==="llm"?"Yerel model":"Doğrudan alıntı")+` · doğrulandı · ${r.latency_ms} ms`}));
+  return box;
+}
+$("#ask").onsubmit=async e=>{
+  e.preventDefault();const q=$("#q").value.trim();if(!q)return;
+  const th=$("#thread");th.querySelector(".empty")?.remove();
+  th.append(el("div",{className:"q",textContent:q}));$("#q").value="";$("#send").disabled=true;
+  try{th.append(renderAnswer(await api("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})})))}
+  catch(err){th.append(el("div",{className:"a denied"},el("p",{textContent:"İstek başarısız: "+err.message})))}
+  finally{$("#send").disabled=false;th.scrollTop=th.scrollHeight}
+};
+async function openSource(c){
+  try{const r=await api(`/api/documents/${c.doc_id}/pages/${c.page}`);
+    $("#vt").textContent=r.document;$("#vs").textContent=`Revizyon ${r.version} · sayfa ${r.page}`;$("#vp").textContent=r.text;$("#viewer").classList.add("open")}
+  catch(e){toast("Kaynak açılamadı: "+e.message)}
+}
+$("#vc").onclick=()=>$("#viewer").classList.remove("open");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#viewer").classList.remove("open")});
+if(token)login();
+</script>
+</body>
+</html>
