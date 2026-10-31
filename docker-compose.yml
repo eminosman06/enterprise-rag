@@ -1,0 +1,36 @@
+# Dış ağa çıkışı olmayan kurulum için: `internal: true` ağ ve yerel model sunucusu.
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      RAG_ADMIN_TOKEN: ${RAG_ADMIN_TOKEN:?RAG_ADMIN_TOKEN tanımlayın}
+      RAG_LLM_BASE_URL: http://vllm:8000/v1
+      RAG_LLM_MODEL: ${RAG_LLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}
+    volumes: ["rag-data:/data"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal, edge]   # edge yalnızca arayüz yayını içindir; üretimde NetworkPolicy ile çıkış kapatılır
+
+  # Yerel LLM (GPU gerekir):  docker compose --profile llm up
+  vllm:
+    profiles: ["llm"]
+    image: vllm/vllm-openai:latest   # üretimde sürüm/digest sabitleyin
+    command: ["--model", "${RAG_LLM_MODEL:-Qwen/Qwen2.5-7B-Instruct}"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: 1, capabilities: [gpu]}]
+    volumes: ["hf-cache:/root/.cache/huggingface"]
+    networks: [internal]
+
+networks:
+  internal:
+    internal: true   # model sunucusu dış ağa çıkamaz
+  edge: {}
+
+volumes:
+  rag-data:
+  hf-cache:
